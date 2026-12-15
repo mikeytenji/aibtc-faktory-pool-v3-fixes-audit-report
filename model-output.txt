@@ -1,0 +1,2 @@
+best roundtrip profit (sats/token units): 0 None
+fee<=amount for all amount>=1: True
