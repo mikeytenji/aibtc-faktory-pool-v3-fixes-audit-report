@@ -1,0 +1,69 @@
+=== A: init guards + asset probe ===
+PASS err   A1 token=SBTC -> (err u408)
+PASS err   A2 seed 9999 < MIN_SEED -> (err u409)
+PASS err   A3 wrong asset name aborts -> (err u128)
+========================================
+PASS err   A4 empty asset aborts -> runtime abort (thrown)
+========================================
+PASS err   A5 token=pool itself aborts -> runtime abort (thrown)
+PASS ok    A6 seed=10000 extra=0 opens
+PASS check A6 reserves 10000/9999 { lp-supply: u10000, sbtc: u10000, token: u9999 }
+PASS check A6 balances == reserves (probe 1 unit out, no desync) 
+PASS check A6 probe unit landed at FAKTORY_ADDRESS 
+PASS ok    A7 asset='*' wildcard opens (already reported mxo7j3lwd, credited, not claimed)
+PASS err   A8 probe/seed callback stealing deployer sBTC aborts init -> (err u128)
+PASS check A8 deployer/loot sBTC unchanged 
+PASS ok    A8 disarmed init opens (abort left pool unopened, retry clean)
+PASS err   A9 probe callback stealing deployer sBTC aborts init -> (err u403)
+PASS check A9 loot got nothing 
+PASS ok    A9 disarmed init opens
+=== B: wallet-only gate ===
+PASS ok    B0 init
+PASS ok    B1 direct wallet buy
+PASS err   B2 unapproved contract buy -> (err u403)
+PASS err   B3 unapproved contract in as-contract? buy -> (err u403)
+PASS err   B4 unapproved contract sell -> (err u403)
+PASS ok    B5 approve wrapper
+PASS ok    B5 approved router buy (user funds)
+PASS check B5 token-out landed at user, not router 
+PASS ok    B6 revoke wrapper
+PASS err   B6 revoked router buy -> (err u403)
+PASS ok    B7 set-gated false
+PASS ok    B7 ungated contract buy works (and short-circuits)
+PASS ok    B8 set-gated true
+=== C: fee ceil ===
+PASS check C1 buy fee ceil: 1->1 999->1 1000->1 1001->2 
+PASS err   C2 buy 1 sat aborts (0 to pool) -> (err u3)
+PASS err   C3 buy 2 sats aborts (token-out 0) -> (err u3)
+PASS err   C4 sell 1 token unit aborts clean -> (err u3)
+PASS check C2-C4 dust aborts moved nothing 
+PASS ok    C5 buy 100000
+PASS check C5 Faktory fee exactly 100 (ceil 0.1%) 
+PASS check C5 reserve-sbtc += in - fee 
+PASS check C5 balances == reserves after trades 
+=== D: restrict-assets? inbound pulls (evil token) ===
+PASS ok    D0 init evil pool
+PASS ok    D0 user add-liquidity (gets LP)
+PASS err   D sell pull stealing seller sBTC aborts -> (err u128)
+PASS check D sell sBTC steal: balances unchanged 
+PASS err   D sell pull stealing seller LP aborts -> (err u128)
+PASS check D sell LP steal: balances unchanged 
+PASS err   D sell pull stealing seller STX aborts -> (err u128)
+PASS check D sell STX steal: balances unchanged 
+PASS err   D add-liquidity pull stealing LP sBTC aborts -> (err u128)
+PASS ok    D disarmed sell ok
+=== E: token callback during payouts ===
+PASS err   E buy payout stealing buyer LP aborts -> (err u403)
+PASS check E buy buyer LP: balances unchanged 
+PASS err   E buy payout stealing buyer sBTC aborts -> (err u403)
+PASS check E buy buyer sBTC: balances unchanged 
+PASS err   E buy payout stealing pool sBTC aborts -> (err u128)
+PASS check E buy pool sBTC: balances unchanged 
+PASS err   E remove payout stealing remover sBTC (incl. just-paid leg) aborts -> (err u403)
+PASS check E remove remover sBTC (incl. just-paid leg): balances unchanged 
+PASS err   E remove payout stealing remover remaining LP aborts -> (err u403)
+PASS check E remove remover remaining LP: balances unchanged 
+PASS ok    E disarmed buy ok
+PASS ok    E disarmed remove ok
+PASS check E final balances == reserves 
+TOTAL: 61 pass, 0 fail
