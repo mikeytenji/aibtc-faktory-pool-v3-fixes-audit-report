@@ -1,6 +1,8 @@
 // PoC battery: faktory-pool-v3 fixes audit (bounty mxo6zext9aafa94ba39e)
-// Pool copy byte-identical to c44f800 except 3 principal-swap lines
-// (trait + SBTC -> simnet mocks). Run: node poc.mjs
+// Pool copy byte-identical to HEAD 5f6484f (bcdb3fd user-out, 833bb1f
+// asset="*" rejection) except 3 principal-swap lines (trait + SBTC ->
+// simnet mocks). Original c44f800 run: poc-output-c44f800.txt (61/61).
+// Run: node poc.mjs
 import { initSimnet } from "@stacks/clarinet-sdk";
 import { readFileSync } from "fs";
 import { Cl } from "@stacks/transactions";
@@ -83,8 +85,12 @@ check(bal("mock-sbtc", poolAddr) === 10000n && bal("standard-token", poolAddr) =
 check(bal("standard-token", FAKTORY) === 1n, "A6 probe unit landed at FAKTORY_ADDRESS");
 
 await fresh();
-expectOk(POOL, "initialize-pool", initArgs("standard-token", "*", 10000, 0), deployer,
-  "A7 asset='*' wildcard opens (already reported mxo7j3lwd, credited, not claimed)");
+expectErr(POOL, "initialize-pool", initArgs("standard-token", "*", 10000, 0), deployer,
+  "A7 asset='*' wildcard now rejected at HEAD 833bb1f (first reported mxo7j3lwd, credited)", 408);
+expectErr(POOL, "initialize-pool", initArgs("standard-token", "* ", 10000, 0), deployer,
+  "A7b asset='* ' (trailing space) aborts, no wildcard variant");
+expectErr(POOL, "initialize-pool", initArgs("standard-token", " *", 10000, 0), deployer,
+  "A7c asset=' *' (leading space) aborts, no wildcard variant");
 
 await fresh();
 arm(1, 5000, deployer); // steal deployer sBTC during a token transfer
@@ -186,6 +192,47 @@ expectOk(POOL, "buy", [Cl.contractPrincipal(deployer, "evil-token"), Cl.uint(100
 expectOk(POOL, "remove-liquidity", [Cl.contractPrincipal(deployer, "evil-token"), Cl.uint(10000), Cl.uint(0), Cl.uint(0)], user, "E disarmed remove ok");
 check(bal("mock-sbtc", poolAddr) === reserves().sbtc && bal("evil-token", poolAddr) === reserves().token,
   "E final balances == reserves");
+
+// ---------- F: HEAD additions (bcdb3fd user-out) + interactions ----------
+console.log("=== F: user-out quote vs execution, dust boundary, router sell ===");
+await fresh();
+expectOk(POOL, "initialize-pool", initArgs("standard-token", "standard-token", 10000, 0), deployer, "F0 init min-seed 10000/9999");
+function quote(amount, isBuy) {
+  const s = read(POOL, "get-exchange-quote", [Cl.uint(amount), Cl.bool(isBuy)]);
+  const g = (k) => BigInt(s.match(new RegExp(k + ": u(\\d+)"))[1]);
+  return { amountOut: g("amount-out"), fee: g("fee"), userOut: g("user-out") };
+}
+check(quote(3, true).userOut === 0n && quote(3, false).userOut === 0n,
+  "F1 dust quote user-out=0 both sides at amount 3 (10000/9999)");
+check(quote(4, true).userOut === 1n && quote(4, false).userOut === 1n,
+  "F1 min viable trade user-out=1 both sides at amount 4");
+const fSbtc = bal("mock-sbtc", user), fTok = bal("standard-token", user);
+expectErr(POOL, "buy", [Cl.contractPrincipal(deployer, "standard-token"), Cl.uint(3), Cl.uint(0)], user, "F2 buy 3 aborts atomically");
+expectErr(POOL, "sell", [Cl.contractPrincipal(deployer, "standard-token"), Cl.uint(3), Cl.uint(0)], user, "F2 sell 3 aborts atomically");
+check(bal("mock-sbtc", user) === fSbtc && bal("standard-token", user) === fTok, "F2 dust aborts moved nothing");
+let q = quote(4, true);
+const tokBefore4 = bal("standard-token", user);
+expectOk(POOL, "buy", [Cl.contractPrincipal(deployer, "standard-token"), Cl.uint(4), Cl.uint(q.userOut)], user,
+  "F3 buy 4 with min-token-out = user-out passes (frontend guidance safe)");
+check(bal("standard-token", user) - tokBefore4 === q.userOut, "F3 buy delivered exactly user-out");
+q = quote(4, false);
+const sbtcBefore4 = bal("mock-sbtc", user);
+expectOk(POOL, "sell", [Cl.contractPrincipal(deployer, "standard-token"), Cl.uint(4), Cl.uint(q.userOut)], user,
+  "F4 sell 4 with min-sbtc-out = user-out passes");
+check(bal("mock-sbtc", user) - sbtcBefore4 === q.userOut, "F4 sell delivered exactly user-out (gross - fee)");
+for (const amt of [100, 999, 1000, 1001, 10000]) {
+  const qb = quote(amt, true);
+  check(qb.userOut === qb.amountOut, `F5 buy user-out == amount-out at ${amt}`);
+  const qs = quote(amt, false);
+  check(qs.userOut === qs.amountOut - qs.fee && qs.userOut >= 0n, `F5 sell user-out == gross - fee at ${amt}`);
+}
+expectOk(POOL, "approve-caller", [Cl.principal(wrapperAddr)], deployer, "F6 approve wrapper");
+const uTok6 = bal("standard-token", user), uSbtc6 = bal("mock-sbtc", user);
+expectOk("wrapper", "sell-direct", [Cl.uint(1000), Cl.uint(0)], user, "F6 approved router sell settles");
+check(bal("standard-token", user) < uTok6 && bal("mock-sbtc", user) > uSbtc6,
+  "F6 router sell pulled user token, paid user sBTC (restrict-assets sender = user)");
+check(bal("mock-sbtc", poolAddr) === reserves().sbtc && bal("standard-token", poolAddr) === reserves().token,
+  "F7 final balances == reserves at HEAD");
 
 console.log(`\nTOTAL: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
