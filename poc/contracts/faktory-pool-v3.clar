@@ -291,6 +291,8 @@
       in-after-rebate: in-after-rebate,
       amount-out: amount-out,
       fee: (+ fee-in fee-out),
+      ;; what reaches the user: = amount-out on buy, amount-out - fee on sell
+      user-out: (- amount-out fee-out),
     }
   )
 )
@@ -348,6 +350,8 @@
 
     (asserts! (not (var-get pool-opened)) ERR_UNAUTHORIZED)
     (asserts! (not (is-eq (contract-of token) SBTC)) ERR_WRONG_TOKEN)
+    ;; "*" is a with-ft wildcard: the pool must name exactly one asset
+    (asserts! (not (is-eq asset "*")) ERR_WRONG_TOKEN)
     (asserts! (>= seed MIN_SEED) ERR_ZERO_DEPOSIT)
     (var-set pool-opened true)
     (var-set token-contract (contract-of token))
