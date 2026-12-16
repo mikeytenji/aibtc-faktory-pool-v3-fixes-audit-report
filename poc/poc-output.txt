@@ -2,33 +2,146 @@
 PASS err   A1 token=SBTC -> (err u408)
 PASS err   A2 seed 9999 < MIN_SEED -> (err u409)
 PASS err   A3 wrong asset name aborts -> (err u128)
+├── ( add-liquidity token seed seed seed )  faktory-pool-v3:361:11
+│   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>) u100000 u100000 u100000
+│   ├── ( get-liquidity-quote-ceil lp )  faktory-pool-v3:191:10
+│   │   │ ↳ args: u100000
+│   │   └── (tuple (lp u100000) (sbtc u100000) (token u100000))
+│   ├── ( check-token token )  faktory-pool-v3:195:11
+│   │   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>)
+│   │   └── (ok true)
+│   ├── ( contract-call? SBTC transfer sbtc sender current-contract none )  faktory-pool-v3:201:11
+│   │   │ ↳ callee: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc
+│   │   │ ↳ args: u100000 ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 none
+│   │   │ ✸ ft transfer event: transfer 100000 sbtc-token from ST1P...GZGM to ST1P...GZGM.faktory-pool-v3
+│   │   └── (ok true)
+Error: Runtime error while interpreting ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3
+
+Error occurred in faktory-pool-v3:203:11
 ========================================
+Expression:
+( restrict-assets? sender ( ( with-ft ( contract-of token ) ( var-get token-asset ) token-amt ) ) ( try! ( contract-call? token transfer token-amt sender current-contract none ) ) )
+Error: BadTokenName("( var-get token-asset )")
+ Stack Trace: 
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:initialize-pool
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:add-liquidity
+_native_:special_let
+_native_:special_restrict_assets
+
 PASS err   A4 empty asset aborts -> runtime abort (thrown)
+├── ( add-liquidity token seed seed seed )  faktory-pool-v3:361:11
+│   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>) u100000 u100000 u100000
+│   ├── ( get-liquidity-quote-ceil lp )  faktory-pool-v3:191:10
+│   │   │ ↳ args: u100000
+│   │   └── (tuple (lp u100000) (sbtc u100000) (token u100000))
+│   ├── ( check-token token )  faktory-pool-v3:195:11
+│   │   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>)
+│   │   └── (ok true)
+│   ├── ( contract-call? SBTC transfer sbtc sender current-contract none )  faktory-pool-v3:201:11
+│   │   │ ↳ callee: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc
+│   │   │ ↳ args: u100000 ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 none
+│   │   │ ✸ ft transfer event: transfer 100000 sbtc-token from ST1P...GZGM to ST1P...GZGM.faktory-pool-v3
+│   │   └── (ok true)
+│   ├── ( contract-call? token transfer token-amt sender current-contract none )  faktory-pool-v3:204:13
+│   │   │ ↳ callee: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>)
+│   │   │ ↳ args: u100000 ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 none
+Error: Runtime error while interpreting ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3
+
+Error occurred in faktory-pool-v3:204:13
 ========================================
+Expression:
+( contract-call? token transfer token-amt sender current-contract none )
+Error: RuntimeCheck(CircularReference(["faktory-pool-v3"]))
 PASS err   A5 token=pool itself aborts -> runtime abort (thrown)
+{ lp: u10000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10000, token: u10000 }, sbtc: u10000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u10000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u0, lp-locked: u10000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10000, token: u9999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u10000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "standard-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token, type: "initialize-pool" } (faktory-pool-v3:384)
 PASS ok    A6 seed=10000 extra=0 opens
 PASS check A6 reserves 10000/9999 { lp-supply: u10000, sbtc: u10000, token: u9999 }
 PASS check A6 balances == reserves (probe 1 unit out, no desync) 
 PASS check A6 probe unit landed at FAKTORY_ADDRESS 
-PASS ok    A7 asset='*' wildcard opens (already reported mxo7j3lwd, credited, not claimed)
+PASS err   A7 asset='*' wildcard now rejected at HEAD 833bb1f (first reported mxo7j3lwd, credited) -> (err u408)
+├── ( add-liquidity token seed seed seed )  faktory-pool-v3:361:11
+│   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>) u10000 u10000 u10000
+│   ├── ( get-liquidity-quote-ceil lp )  faktory-pool-v3:191:10
+│   │   │ ↳ args: u10000
+│   │   └── (tuple (lp u10000) (sbtc u10000) (token u10000))
+│   ├── ( check-token token )  faktory-pool-v3:195:11
+│   │   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>)
+│   │   └── (ok true)
+│   ├── ( contract-call? SBTC transfer sbtc sender current-contract none )  faktory-pool-v3:201:11
+│   │   │ ↳ callee: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc
+│   │   │ ↳ args: u10000 ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 none
+│   │   │ ✸ ft transfer event: transfer 10000 sbtc-token from ST1P...GZGM to ST1P...GZGM.faktory-pool-v3
+│   │   └── (ok true)
+Error: Runtime error while interpreting ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3
+
+Error occurred in faktory-pool-v3:203:11
+========================================
+Expression:
+( restrict-assets? sender ( ( with-ft ( contract-of token ) ( var-get token-asset ) token-amt ) ) ( try! ( contract-call? token transfer token-amt sender current-contract none ) ) )
+Error: BadTokenName("( var-get token-asset )")
+ Stack Trace: 
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:initialize-pool
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:add-liquidity
+_native_:special_let
+_native_:special_restrict_assets
+
+PASS err   A7b asset='* ' (trailing space) aborts, no wildcard variant -> runtime abort (thrown)
+├── ( add-liquidity token seed seed seed )  faktory-pool-v3:361:11
+│   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>) u10000 u10000 u10000
+│   ├── ( get-liquidity-quote-ceil lp )  faktory-pool-v3:191:10
+│   │   │ ↳ args: u10000
+│   │   └── (tuple (lp u10000) (sbtc u10000) (token u10000))
+│   ├── ( check-token token )  faktory-pool-v3:195:11
+│   │   │ ↳ args: (ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token as <ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.sip-010-trait.sip-010-trait>)
+│   │   └── (ok true)
+│   ├── ( contract-call? SBTC transfer sbtc sender current-contract none )  faktory-pool-v3:201:11
+│   │   │ ↳ callee: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc
+│   │   │ ↳ args: u10000 ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3 none
+│   │   │ ✸ ft transfer event: transfer 10000 sbtc-token from ST1P...GZGM to ST1P...GZGM.faktory-pool-v3
+│   │   └── (ok true)
+Error: Runtime error while interpreting ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3
+
+Error occurred in faktory-pool-v3:203:11
+========================================
+Expression:
+( restrict-assets? sender ( ( with-ft ( contract-of token ) ( var-get token-asset ) token-amt ) ) ( try! ( contract-call? token transfer token-amt sender current-contract none ) ) )
+Error: BadTokenName("( var-get token-asset )")
+ Stack Trace: 
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:initialize-pool
+ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3:add-liquidity
+_native_:special_let
+_native_:special_restrict_assets
+
+PASS err   A7c asset=' *' (leading space) aborts, no wildcard variant -> runtime abort (thrown)
 PASS err   A8 probe/seed callback stealing deployer sBTC aborts init -> (err u128)
 PASS check A8 deployer/loot sBTC unchanged 
+{ lp: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u100000 }, sbtc: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u0, lp-locked: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u99999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "evil-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.evil-token, type: "initialize-pool" } (faktory-pool-v3:384)
 PASS ok    A8 disarmed init opens (abort left pool unopened, retry clean)
+{ lp: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u100000 }, sbtc: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
 PASS err   A9 probe callback stealing deployer sBTC aborts init -> (err u403)
 PASS check A9 loot got nothing 
+{ lp: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u100000 }, sbtc: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u0, lp-locked: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u99999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "evil-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.evil-token, type: "initialize-pool" } (faktory-pool-v3:384)
 PASS ok    A9 disarmed init opens
 === B: wallet-only gate ===
+{ lp: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u100000 }, sbtc: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u100000, lp-locked: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u199999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "standard-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token, type: "initialize-pool" } (faktory-pool-v3:384)
 PASS ok    B0 init
+{ fee: u10, min-token-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u109990, token: u181884 }, sbtc-in: u10000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u18115, type: "buy" } (faktory-pool-v3:118)
 PASS ok    B1 direct wallet buy
 PASS err   B2 unapproved contract buy -> (err u403)
 PASS err   B3 unapproved contract in as-contract? buy -> (err u403)
 PASS err   B4 unapproved contract sell -> (err u403)
 PASS ok    B5 approve wrapper
+{ fee: u10, min-token-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u119980, token: u166782 }, sbtc-in: u10000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u15102, type: "buy" } (faktory-pool-v3:118)
 PASS ok    B5 approved router buy (user funds)
 PASS check B5 token-out landed at user, not router 
 PASS ok    B6 revoke wrapper
 PASS err   B6 revoked router buy -> (err u403)
 PASS ok    B7 set-gated false
+{ fee: u10, min-token-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u129970, token: u153999 }, sbtc-in: u10000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u12783, type: "buy" } (faktory-pool-v3:118)
 PASS ok    B7 ungated contract buy works (and short-circuits)
 PASS ok    B8 set-gated true
 === C: fee ceil ===
@@ -37,20 +150,26 @@ PASS err   C2 buy 1 sat aborts (0 to pool) -> (err u3)
 PASS err   C3 buy 2 sats aborts (token-out 0) -> (err u3)
 PASS err   C4 sell 1 token unit aborts clean -> (err u3)
 PASS check C2-C4 dust aborts moved nothing 
+{ fee: u100, min-token-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u229870, token: u87186 }, sbtc-in: u100000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u66813, type: "buy" } (faktory-pool-v3:118)
 PASS ok    C5 buy 100000
 PASS check C5 Faktory fee exactly 100 (ceil 0.1%) 
 PASS check C5 reserve-sbtc += in - fee 
 PASS check C5 balances == reserves after trades 
 === D: restrict-assets? inbound pulls (evil token) ===
+{ lp: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u100000 }, sbtc: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u100000, lp-locked: u100000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u100000, sbtc: u100000, token: u199999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u100000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "evil-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.evil-token, type: "initialize-pool" } (faktory-pool-v3:384)
 PASS ok    D0 init evil pool
+{ lp: u50000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u150000, sbtc: u150000, token: u299999 }, sbtc: u50000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token: u100000, type: "add-liquidity" } (faktory-pool-v3:209)
 PASS ok    D0 user add-liquidity (gets LP)
 PASS err   D sell pull stealing seller sBTC aborts -> (err u128)
 PASS check D sell sBTC steal: balances unchanged 
+{ amount: u5000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, recipient: 'ST1SJ3DTE5DN7X54YDH5D64R3BCB6A2AG2ZQ8YPD5, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, type: "transfer-lp" } (faktory-pool-v3:50)
 PASS err   D sell pull stealing seller LP aborts -> (err u128)
 PASS check D sell LP steal: balances unchanged 
 PASS err   D sell pull stealing seller STX aborts -> (err u128)
 PASS check D sell STX steal: balances unchanged 
 PASS err   D add-liquidity pull stealing LP sBTC aborts -> (err u128)
+{ fee: u5, min-sbtc-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u150000, sbtc: u145176, token: u309999 }, sbtc-out: u4819, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-in: u10000, type: "sell" } (faktory-pool-v3:164)
 PASS ok    D disarmed sell ok
 === E: token callback during payouts ===
 PASS err   E buy payout stealing buyer LP aborts -> (err u403)
@@ -63,7 +182,40 @@ PASS err   E remove payout stealing remover sBTC (incl. just-paid leg) aborts ->
 PASS check E remove remover sBTC (incl. just-paid leg): balances unchanged 
 PASS err   E remove payout stealing remover remaining LP aborts -> (err u403)
 PASS check E remove remover remaining LP: balances unchanged 
+{ fee: u10, min-token-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u150000, sbtc: u155166, token: u290097 }, sbtc-in: u10000, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u19902, type: "buy" } (faktory-pool-v3:118)
 PASS ok    E disarmed buy ok
+{ lp: u10000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u140000, sbtc: u144822, token: u270758 }, sbtc: u10344, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token: u19339, type: "remove-liquidity" } (faktory-pool-v3:253)
 PASS ok    E disarmed remove ok
 PASS check E final balances == reserves 
-TOTAL: 61 pass, 0 fail
+=== F: user-out quote vs execution, dust boundary, router sell ===
+{ lp: u10000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10000, token: u10000 }, sbtc: u10000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token: u10000, type: "add-liquidity" } (faktory-pool-v3:209)
+{ extra-token: u0, lp-locked: u10000, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10000, token: u9999 }, sbtc-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.mock-sbtc, seed: u10000, sender: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM, token-asset: "standard-token", token-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.standard-token, type: "initialize-pool" } (faktory-pool-v3:384)
+PASS ok    F0 init min-seed 10000/9999
+PASS check F1 dust quote user-out=0 both sides at amount 3 (10000/9999) 
+PASS check F1 min viable trade user-out=1 both sides at amount 4 
+PASS err   F2 buy 3 aborts atomically -> (err u3)
+PASS err   F2 sell 3 aborts atomically -> (err u3)
+PASS check F2 dust aborts moved nothing 
+{ fee: u1, min-token-out: u1, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10003, token: u9998 }, sbtc-in: u4, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-out: u1, type: "buy" } (faktory-pool-v3:118)
+PASS ok    F3 buy 4 with min-token-out = user-out passes (frontend guidance safe)
+PASS check F3 buy delivered exactly user-out 
+{ fee: u1, min-sbtc-out: u2, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u10000, token: u10002 }, sbtc-out: u2, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-in: u4, type: "sell" } (faktory-pool-v3:164)
+PASS ok    F4 sell 4 with min-sbtc-out = user-out passes
+PASS check F4 sell delivered exactly user-out (gross - fee) 
+PASS check F5 buy user-out == amount-out at 100 
+PASS check F5 sell user-out == gross - fee at 100 
+PASS check F5 buy user-out == amount-out at 999 
+PASS check F5 sell user-out == gross - fee at 999 
+PASS check F5 buy user-out == amount-out at 1000 
+PASS check F5 sell user-out == gross - fee at 1000 
+PASS check F5 buy user-out == amount-out at 1001 
+PASS check F5 sell user-out == gross - fee at 1001 
+PASS check F5 buy user-out == amount-out at 10000 
+PASS check F5 sell user-out == gross - fee at 10000 
+PASS ok    F6 approve wrapper
+{ fee: u1, min-sbtc-out: u0, pool-contract: 'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.faktory-pool-v3, reserves: { lp-supply: u10000, sbtc: u9094, token: u11002 }, sbtc-out: u905, sender: 'ST2CY5V39NHDPWSXMW9QDT3HC3GD6Q6XX4CFRK9AG, token-in: u1000, type: "sell" } (faktory-pool-v3:164)
+PASS ok    F6 approved router sell settles
+PASS check F6 router sell pulled user token, paid user sBTC (restrict-assets sender = user) 
+PASS check F7 final balances == reserves at HEAD 
+
+TOTAL: 87 pass, 0 fail
