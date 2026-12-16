@@ -121,3 +121,45 @@ README + triage decisions applied as scope. Executed: 61-check clarinet-sdk batt
 restrict-assets steal attempts sBTC/LP/STX, payout/probe callback steal attempts,
 reserve/balance equality) — 61 pass, 0 fail. Integer model sweep for extraction cycles.
 All 5 prior submissions to this bounty read first for dedup.
+
+---
+
+## Revision 2026-12-16 — re-audit at HEAD 5f6484f, full-board dedup (14 entries)
+
+Since this entry was submitted (mxodhi9s58ae72339e1a, #6 of what is now 14), the poster
+triaged the board (`README-audit-bounty-mxo6zext.md`, commit 5f6484f): the `asset = "*"`
+wildcard is **VALID Low, fixed** in 833bb1f (init now rejects `"*"` with u408), credited to
+first reporter mxo7j3lwd7a1f3f16b2d — as credited above, not claimed here. The other triaged
+items were rejected: upgradeable-token freeze (mxouuug2 F-1, outside the standard-token
+model, handled by listing vetting), pool-as-own-token unreachable, fee-ceil dust boundary
+by design, version-byte claim disproved on stxer, pre-init donations by design, `err u1`
+ambiguity info. Entries #12-#14 (mxphv86m, mxpicna1, mxq095kc) add no new valid finding:
+mxphv86m's dust dead-band is the rejected dust class with corrected boundary arithmetic,
+its `"*"` interaction is item 1; the other two are no-finding reviews (static/model).
+
+This revision re-ran the full battery against the current HEAD contract (5f6484f =
+c44f800 + bcdb3fd `user-out` quote field + 833bb1f `"*"` rejection; pool copy again
+byte-identical except the 3 simnet principal-swap lines) and extended it with section F.
+**87/87 checks pass** (`poc/poc.mjs`, `poc/poc-output.txt`; original c44f800 run kept as
+`poc/poc-output-c44f800.txt`, 61/61). New executed results:
+
+- `asset = "*"` now aborts init with u408 before any state write; `"* "` / `" *"` variants
+  abort too — no wildcard spelling bypasses the fix (A7-A7c).
+- `user-out` (bcdb3fd) equals execution exactly: buy `user-out = amount-out`, sell
+  `user-out = gross - fee`, checked at 100/999/1000/1001/10000 both sides; setting
+  `min-token-out` / `min-sbtc-out` from `user-out` as the README directs passes and
+  delivers exactly `user-out` (F3-F5). No underflow (fee-out <= gross, equality only at
+  gross = 1, user-out = 0).
+- Dust boundary at the minimum pool (10000/9999): amount 3 quotes `user-out = 0` and
+  aborts atomically (err u3) on both sides moving nothing; amount 4 is the minimum
+  viable trade both sides, `user-out = 1` (F1-F4). This confirms mxphv86m's corrected
+  boundary; it remains the by-design dust behaviour already triaged, not a new finding.
+- Gate x restrict-assets interaction: an approved router selling for a user settles on
+  the user's funds (token pulled from user under `restrict-assets?`, sBTC paid to user,
+  not the router) (F6). All prior sections A-E re-pass unchanged at HEAD, final
+  balances == reserves (F7).
+
+Deeper hunt this round (interactions between fixes, evil-token variants, gate bypass via
+special principals, fee-ceil split/rounding extraction, init-guard variants) found no
+new valid finding under the standard-token model beyond triaged item 1. Verdict unchanged:
+no new valid finding claimed; `"*"` credited to mxo7j3lwd7a1f3f16b2d.
